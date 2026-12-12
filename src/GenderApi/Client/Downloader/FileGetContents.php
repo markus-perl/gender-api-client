@@ -39,27 +39,39 @@ class FileGetContents extends AbstractDownloader
 
         $context = stream_context_create($options);
 
-        $response = @file_get_contents($url, false, $context);
-        if ($response === false) {
+        // fopen + stream_get_meta_data() instead of file_get_contents: the response headers come from the
+        // stream on every PHP version, without $http_response_header (deprecated from PHP 8.5).
+        error_clear_last();
+        $stream = @fopen($url, 'r', false, $context);
+        $response = $stream !== false ? stream_get_contents($stream) : false;
+        if ($stream === false || $response === false) {
             $lastError = error_get_last();
             $message = is_array($lastError)
                 ? $lastError['message']
                 : 'Unknown error';
+            if ($stream !== false) {
+                fclose($stream);
+            }
             throw new NetworkErrorException($message . ' - ' . $url);
         }
 
-        // Check for HTTP errors in response headers
-        // The local $http_response_header is deprecated from PHP 8.5 (even naming it warns at compile time);
-        // http_get_last_response_headers() exists from 8.4. PHP 8.3 still reads the local variable.
-        $responseHeaders = function_exists('http_get_last_response_headers')
-            ? (http_get_last_response_headers() ?? [])
-            : get_defined_vars()['http_response_header'];
-        $statusLine = $responseHeaders[0] ?? '';
-        if (preg_match('/HTTP\/\d\.\d\s+(\d+)/', $statusLine, $matches)) {
-            $statusCode = (int) $matches[1];
-            if ($statusCode >= 400) {
-                $this->throwForHttpError($statusCode, $url, $response);
+        $meta = stream_get_meta_data($stream);
+        fclose($stream);
+
+        if (!empty($meta['timed_out'])) {
+            throw new NetworkErrorException('Read timed out - ' . $url);
+        }
+
+        // The last status line is the final answer (earlier ones belong to redirects).
+        $statusCode = 0;
+        foreach ((array) ($meta['wrapper_data'] ?? []) as $headerLine) {
+            if (is_string($headerLine) && preg_match('/^HTTP\/[\d.]+\s+(\d{3})/', $headerLine, $matches)) {
+                $statusCode = (int) $matches[1];
             }
+        }
+
+        if ($statusCode >= 400) {
+            $this->throwForHttpError($statusCode, $url, $response);
         }
 
         return $response;
