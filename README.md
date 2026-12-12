@@ -285,7 +285,9 @@ try {
 > as code, as documented above. Up to 2.0 these answers threw `NetworkErrorException`. If your code
 > catches only `NetworkErrorException`, also catch `ApiException` (or the common parent
 > `GenderApi\Client\Exception`). Names are now checked against the server limits before a request:
-> first names up to 50 characters, full names up to 100.
+> first names up to 50 characters, full names and email addresses up to 100. In a batch
+> (`getByMultipleNames*`), one name longer than 50 characters stops the whole batch with
+> `InvalidArgumentException` before any request is sent.
 
 ## 📚 Resources
 

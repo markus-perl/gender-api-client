@@ -102,7 +102,7 @@ abstract class AbstractDownloader
     protected function getAuthHeaders(): array
     {
         $headers = [
-            'User-Agent: gender-api-client/2.0',
+            'User-Agent: gender-api-client/2.1',
             'Content-Type: application/json',
             'Accept: application/json',
         ];

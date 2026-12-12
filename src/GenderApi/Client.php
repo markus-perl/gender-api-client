@@ -318,7 +318,7 @@ class Client
      */
     public function getByEmailAddressAndCountry(string $emailAddress, ?string $country): Result\EmailAddress
     {
-        $length = strlen($emailAddress);
+        $length = mb_strlen($emailAddress);
         if ($length < 1 || $length > 100) {
             throw new InvalidArgumentException(
                 "emailAddress expects a string with a minimum length of 1 and a max length of 100, given length: {$length}."
