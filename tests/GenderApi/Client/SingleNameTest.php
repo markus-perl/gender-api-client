@@ -123,6 +123,47 @@ class SingleNameTest extends TestCase
         $genderApiClient->getByFirstName('');
     }
 
+    public function testGetNameWithMaxLength(): void
+    {
+        // The server accepts first names up to 50 characters (not bytes)
+        $name = str_repeat('ä', 50);
+
+        $genderApiClient = $this->getClient();
+        $downloader = $this->createMock(FileGetContents::class);
+        $downloader->method('request')
+            ->willReturn('{"input":{"first_name":"' . $name . '"},"details":{"credits_used":1,"duration":"25ms","samples":0},"result_found":false,"first_name":"' . $name . '","probability":0,"gender":"unknown"}');
+        $genderApiClient->setDownloader($downloader);
+
+        $result = $genderApiClient->getByFirstName($name);
+        $this->assertEquals('unknown', $result->getGender());
+    }
+
+    public function testGetNameTooLong(): void
+    {
+        $this->expectException(Client\InvalidArgumentException::class);
+        $this->expectExceptionMessage('max length of 50, given length: 51');
+
+        $genderApiClient = $this->getClient();
+        $genderApiClient->getByFirstName(str_repeat('a', 51));
+    }
+
+    public function testApiProblemIsApiException(): void
+    {
+        $genderApiClient = $this->getClient();
+        $downloader = $this->createMock(FileGetContents::class);
+        $downloader->method('request')
+            ->willReturn('{"status":400,"title":"invalid-ip-address","detail":"The given ip address is not valid."}');
+        $genderApiClient->setDownloader($downloader);
+
+        try {
+            $genderApiClient->getByFirstName('markus');
+            $this->fail('ApiException expected');
+        } catch (Client\ApiException $e) {
+            $this->assertEquals('The given ip address is not valid.', $e->getMessage());
+            $this->assertEquals('invalid-ip-address', $e->getErrorCode());
+        }
+    }
+
     public function testGetInvalidCountryCode(): void
     {
         $this->expectException(Client\InvalidArgumentException::class);

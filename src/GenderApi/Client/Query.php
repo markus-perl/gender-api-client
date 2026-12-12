@@ -117,6 +117,12 @@ class Query
             throw new RuntimeException('Failed to parse Response. Invalid Json: ' . $response);
         }
 
+        // Problem-details error answered with HTTP 200 (servers that do not answer 4xx yet)
+        $problem = ApiException::fromProblemDetails($responseJson);
+        if ($problem !== null) {
+            throw $problem;
+        }
+
         // v2 API error handling
         if (isset($responseJson->errmsg)) {
             $errno = isset($responseJson->errno) ? (int) $responseJson->errno : 0;

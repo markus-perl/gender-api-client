@@ -270,14 +270,22 @@ try {
     // Invalid input parameters
 } catch (ApiException $e) {
     // API returned an error (e.g., invalid key, limit exceeded)
-    echo $e->getCode();    // Error code
-    echo $e->getMessage(); // Error message
+    echo $e->getCode();      // HTTP status of the error, e.g. 400 or 401
+    echo $e->getErrorCode(); // Error id, e.g. "invalid-country-code" or "limit-exceeded"
+    echo $e->getMessage();   // Error message
 } catch (NetworkErrorException $e) {
-    // Network connectivity issues
+    // Network connectivity issues (also HTTP 5xx and non-API error pages)
 } catch (RuntimeException $e) {
     // Other runtime errors (e.g., missing API key)
 }
 ```
+
+> **Changed in 2.1:** an API error answer (HTTP 4xx with a problem-details body, e.g. an invalid
+> country code, an invalid API key or `limit-exceeded`) now throws `ApiException` with the HTTP status
+> as code, as documented above. Up to 2.0 these answers threw `NetworkErrorException`. If your code
+> catches only `NetworkErrorException`, also catch `ApiException` (or the common parent
+> `GenderApi\Client\Exception`). Names are now checked against the server limits before a request:
+> first names up to 50 characters, full names up to 100.
 
 ## 📚 Resources
 

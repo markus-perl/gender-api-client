@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace GenderApi\Client\Downloader;
 
+use GenderApi\Client\ApiException;
+
 /**
  * file_get_contents-based HTTP downloader for API v2 (fallback when curl is unavailable)
  */
 class FileGetContents extends AbstractDownloader
 {
     /**
+     * @throws ApiException on 4xx answers with a problem-details body
      * @throws NetworkErrorException
      */
     public function request(string $url, string $method = 'GET', ?array $body = null): string
@@ -46,12 +49,16 @@ class FileGetContents extends AbstractDownloader
         }
 
         // Check for HTTP errors in response headers
-        $responseHeaders = $http_response_header;
+        // The local $http_response_header is deprecated from PHP 8.5 (even naming it warns at compile time);
+        // http_get_last_response_headers() exists from 8.4. PHP 8.3 still reads the local variable.
+        $responseHeaders = function_exists('http_get_last_response_headers')
+            ? (http_get_last_response_headers() ?? [])
+            : get_defined_vars()['http_response_header'];
         $statusLine = $responseHeaders[0] ?? '';
         if (preg_match('/HTTP\/\d\.\d\s+(\d+)/', $statusLine, $matches)) {
             $statusCode = (int) $matches[1];
             if ($statusCode >= 400) {
-                throw new NetworkErrorException('HTTP ' . $statusCode . ' - ' . $url . ' - ' . $response);
+                $this->throwForHttpError($statusCode, $url, $response);
             }
         }
 

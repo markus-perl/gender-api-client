@@ -170,10 +170,10 @@ class Client
         ?string $ipAddress = null,
         ?string $locale = null
     ): Result\SingleName {
-        $length = strlen($firstName);
-        if ($length < 1 || $length > 100) {
+        $length = mb_strlen($firstName);
+        if ($length < 1 || $length > 50) {
             throw new InvalidArgumentException(
-                "firstName expects a string with a minimum length of 1 and a max length of 100, given length: {$length}."
+                "firstName expects a string with a minimum length of 1 and a max length of 50, given length: {$length}."
             );
         }
 
@@ -225,10 +225,10 @@ class Client
         foreach ($firstNames as $index => $firstName) {
             $firstName = (string) $firstName;
 
-            $length = strlen($firstName);
-            if ($length < 1 || $length > 100) {
+            $length = mb_strlen($firstName);
+            if ($length < 1 || $length > 50) {
                 throw new InvalidArgumentException(
-                    'firstNames expects an array with strings with a minimum length of 1 and a max length of 100'
+                    'firstNames expects an array with strings with a minimum length of 1 and a max length of 50'
                 );
             }
 
@@ -275,10 +275,10 @@ class Client
      */
     public function getByFirstNameAndLastNameAndCountry(string $fullName, ?string $country): Result\Split
     {
-        $length = strlen($fullName);
-        if ($length < 1 || $length > 150) {
+        $length = mb_strlen($fullName);
+        if ($length < 1 || $length > 100) {
             throw new InvalidArgumentException(
-                "fullName expects a string with a minimum length of 1 and a max length of 150, given length: {$length}."
+                "fullName expects a string with a minimum length of 1 and a max length of 100, given length: {$length}."
             );
         }
 
@@ -369,10 +369,10 @@ class Client
      */
     public function getCountryOfOrigin(string $firstName): Result\CountryOfOrigin
     {
-        $length = strlen($firstName);
-        if ($length < 1 || $length > 100) {
+        $length = mb_strlen($firstName);
+        if ($length < 1 || $length > 50) {
             throw new InvalidArgumentException(
-                "firstName expects a string with a minimum length of 1 and a max length of 100, given length: {$length}."
+                "firstName expects a string with a minimum length of 1 and a max length of 50, given length: {$length}."
             );
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GenderApi\Client\Downloader;
 
 use CurlHandle;
+use GenderApi\Client\ApiException;
 use GenderApi\Client\InvalidArgumentException;
 
 /**
@@ -15,6 +16,7 @@ class Curl extends AbstractDownloader
     private ?CurlHandle $curl = null;
 
     /**
+     * @throws ApiException on 4xx answers with a problem-details body
      * @throws NetworkErrorException
      */
     public function request(string $url, string $method = 'GET', ?array $body = null): string
@@ -50,9 +52,9 @@ class Curl extends AbstractDownloader
             throw new NetworkErrorException($lastError . ' - ' . $url);
         }
 
-        // v2 API may return error responses with non-200 status
+        // v2 API answers errors with a non-200 status and a problem-details body
         if ($responseCode >= 400) {
-            throw new NetworkErrorException('HTTP ' . $responseCode . ' - ' . $url . ' - ' . $response);
+            $this->throwForHttpError((int) $responseCode, $url, (string) $response);
         }
 
         return (string) $response;

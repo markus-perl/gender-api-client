@@ -63,4 +63,12 @@ class MultipleNamesTest extends TestCase
             $this->assertEquals('male', $first->getGender());
         }
     }
+
+    public function testGetByMultipleNamesWithTooLongName(): void
+    {
+        $this->expectException(Client\InvalidArgumentException::class);
+
+        $genderApiClient = $this->getClient();
+        $genderApiClient->getByMultipleNames(['andrea', str_repeat('a', 51)]);
+    }
 }

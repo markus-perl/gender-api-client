@@ -57,4 +57,12 @@ class CountryOfOriginTest extends TestCase
             $this->assertEquals(82, $result->getDurationInMs());
         }
     }
+
+    public function testGetCountryOfOriginWithTooLongName(): void
+    {
+        $this->expectException(Client\InvalidArgumentException::class);
+
+        $genderApiClient = $this->getClient();
+        $genderApiClient->getCountryOfOrigin(str_repeat('a', 51));
+    }
 }
